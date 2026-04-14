@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LeadFlow CRM — Future Interns FS-02</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-bg">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">⚡</div>
+        <h1>LeadFlow</h1>
+        <p>Client Lead Management System</p>
+      </div>
+      <div class="login-form">
+        <div class="input-group">
+          <label>Admin Username</label>
+          <input type="text" id="loginUser" placeholder="admin" autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••"/>
+        </div>
+        <div id="loginError" class="login-error hidden">Invalid credentials. Try admin / admin123</div>
+        <button class="btn-login" onclick="handleLogin()">Sign In →</button>
+        <p class="login-hint">Demo: <code>admin</code> / <code>admin123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">LeadFlow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showSection('dashboard', this)">
+          <span class="nav-icon">▦</span> Dashboard
+        </button>
+        <button class="nav-item" onclick="showSection('leads', this)">
+          <span class="nav-icon">◈</span> All Leads
+        </button>
+        <button class="nav-item" onclick="showSection('add', this)">
+          <span class="nav-icon">⊕</span> Add Lead
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="admin-badge">
+          <span class="admin-dot"></span>
+          <span>Admin</span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- DASHBOARD -->
+      <section id="section-dashboard" class="section active">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <span class="date-tag" id="dateTag"></span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" id="stat-all">
+            <div class="stat-num" id="totalCount">0</div>
+            <div class="stat-label">Total Leads</div>
+            <div class="stat-bar" style="background:var(--accent)"></div>
+          </div>
+          <div class="stat-card" id="stat-new">
+            <div class="stat-num" id="newCount">0</div>
+            <div class="stat-label">New</div>
+            <div class="stat-bar" style="background:#f59e0b"></div>
+          </div>
+          <div class="stat-card" id="stat-contacted">
+            <div class="stat-num" id="contactedCount">0</div>
+            <div class="stat-label">Contacted</div>
+            <div class="stat-bar" style="background:#6366f1"></div>
+          </div>
+          <div class="stat-card" id="stat-converted">
+            <div class="stat-num" id="convertedCount">0</div>
+            <div class="stat-label">Converted</div>
+            <div class="stat-bar" style="background:#10b981"></div>
+          </div>
+        </div>
+
+        <div class="recent-section">
+          <h3>Recent Leads</h3>
+          <div id="recentLeads" class="lead-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ALL LEADS -->
+      <section id="section-leads" class="section">
+        <div class="page-header">
+          <h2>All Leads</h2>
+          <div class="leads-controls">
+            <input type="text" id="searchInput" placeholder="Search name, email..." oninput="filterLeads()" />
+            <select id="filterStatus" onchange="filterLeads()">
+              <option value="">All Status</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="converted">Converted</option>
+            </select>
+          </div>
+        </div>
+        <div id="leadsTable" class="lead-table-wrap"></div>
+      </section>
+
+      <!-- ADD LEAD -->
+      <section id="section-add" class="section">
+        <div class="page-header">
+          <h2 id="formTitle">Add New Lead</h2>
+        </div>
+        <div class="form-card">
+          <input type="hidden" id="editId" />
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Full Name *</label>
+              <input type="text" id="fName" placeholder="e.g. Priya Sharma"/>
+            </div>
+            <div class="input-group">
+              <label>Email Address *</label>
+              <input type="email" id="fEmail" placeholder="e.g. priya@example.com"/>
+            </div>
+            <div class="input-group">
+              <label>Phone</label>
+              <input type="text" id="fPhone" placeholder="e.g. +91 98765 43210"/>
+            </div>
+            <div class="input-group">
+              <label>Lead Source *</label>
+              <select id="fSource">
+                <option value="">Select source</option>
+                <option value="Website Form">Website Form</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Referral">Referral</option>
+                <option value="Cold Outreach">Cold Outreach</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Status</label>
+              <select id="fStatus">
+                <option value="new">New</option>
+                <option value="contacted">Contacted</option>
+                <option value="converted">Converted</option>
+              </select>
+            </div>
+            <div class="input-group full-width">
+              <label>Notes / Follow-up</label>
+              <textarea id="fNotes" rows="3" placeholder="Add any notes or follow-up details..."></textarea>
+            </div>
+          </div>
+          <div id="formError" class="form-error hidden"></div>
+          <div class="form-actions">
+            <button class="btn-primary" onclick="saveLead()">Save Lead</button>
+            <button class="btn-ghost" onclick="resetForm()">Clear</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: Lead Detail -->
+  <div id="modal" class="modal-overlay hidden" onclick="closeModalOutside(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
